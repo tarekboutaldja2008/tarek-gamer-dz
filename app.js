@@ -305,4 +305,4 @@ matchMedia('(prefers-color-scheme:light)').addEventListener&&matchMedia('(prefer
 $('#bCol').onclick=()=>{const k=Object.keys(ACC);P.accent=k[(k.indexOf(P.accent)+1)%4];savePrefs();applyPrefs();if(curRoute()==='settings')render()};
 if(sessionStorage.getItem('tg_in')){$('#splash').remove();addEventListener('pointerdown',e=>{if(!e.target.closest('#bMus'))startMusic()},{once:true})}else $('#splash').addEventListener('click',()=>sessionStorage.setItem('tg_in','1'));
 /* ============ تشغيل ============ */
-(async()=>{await loadDB();resize();applyPrefs();render()})();
+addEventListener('DOMContentLoaded',async()=>{await loadDB();resize();applyPrefs();render()});

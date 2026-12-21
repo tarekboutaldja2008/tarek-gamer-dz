@@ -126,3 +126,9 @@ footer{text-align:center;color:var(--muted);padding:26px 14px 10px;font-size:.88
 .grid.t{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}
 .tile{aspect-ratio:1;justify-content:center}
 .tile i{font-size:40px}
+.card,.panel{box-shadow:0 0 calc(6px*var(--gl,1)) var(--a),0 0 calc(18px*var(--gl,1)) var(--a),inset 0 0 10px var(--a)}
+body.fire h1,body.fire h3{animation:flm 1.2s infinite alternate}
+@keyframes flm{from{text-shadow:0 -2px 6px #ff9d00,0 -6px 14px #ff3d00}to{text-shadow:0 -4px 10px #ffd000,0 -10px 22px #ff2200}}
+body.gold .logo{border:3px solid #ffd23f;box-shadow:0 0 22px #ffb000}
+.spk{position:fixed;width:6px;height:6px;border-radius:50%;background:#ffb000;box-shadow:0 0 8px #ff4b00;pointer-events:none;z-index:300;animation:spk .6s forwards}
+@keyframes spk{to{transform:translate(var(--x),var(--y));opacity:0}}
