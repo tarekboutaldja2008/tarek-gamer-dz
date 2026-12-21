@@ -145,7 +145,7 @@ function applyPrefs(){const h=document.documentElement;
 
 /* ============ الهيكل العام ============ */
 const logoHTML=(cls)=>{const s=safeUrl(db.site.logo);return `<img class="logo ${cls||''}" src="${esc(s)}" alt="logo" onerror="this.outerHTML='<span class=&quot;logo fb ${cls||''}&quot;>TG</span>'">`};
-function shell(){document.title=(curRoute()==='home'?'':t(curRoute())+' | ')+db.site.name;$('#hLogo').innerHTML=logoHTML();$('#hName').textContent=db.site.name;$('#sLogo').innerHTML=logoHTML();$('#sName').textContent=db.site.name;$('#sHint').textContent=t('tap');
+function shell(){document.title=(curRoute()==='home'?'':t(curRoute())+' | ')+db.site.name;$('#hLogo').innerHTML=logoHTML();$('#hName').textContent=db.site.name;if($('#splash')){$('#sLogo').innerHTML=logoHTML();$('#sName').textContent=db.site.name;$('#sHint').textContent=t('tap');}
  const cur=curRoute();
  $('#dn').innerHTML=['home','downloads','services','events','store','contact'].map(r=>`<a href="${U(r)}" class="${cur===r?'on':''}">${t(r)}</a>`).join('');
  $('#dPs').innerHTML=NAV.map(r=>`<a href="${U(r)}" class="${cur===r?'on':''}"><span>${ICON[r]||'📄'}</span>${t(r)}</a>`).join('');

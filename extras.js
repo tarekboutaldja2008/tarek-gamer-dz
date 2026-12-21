@@ -68,3 +68,48 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-x]')
  if(a==='daily')tx(u=>{if(u.daily>=today)return 'أخذت هدية اليوم';u.daily=today;u.bal+=50;u.log.unshift(today+' هدية يومية +50')});
  if(a.startsWith('buy:'))tx(u=>{const g=GOODS.find(x=>x[0]===a.slice(4));if(u.own.includes(g[0]))return 'تملكه بالفعل';if(u.bal<g[2])return 'رصيدك غير كافٍ';u.bal-=g[2];u.own.push(g[0]);u.log.unshift(today+' '+g[1]+' -'+g[2])})});
 addEventListener('pointerdown',e=>{if(!P.sparks||!P.anim)return;for(let i=0;i<8;i++){const d=document.createElement('i');d.className='spk';d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(i*.8)*45}px;--y:${Math.sin(i*.8)*45}px`;document.body.append(d);setTimeout(()=>d.remove(),600)}});
+
+/* كل الأقسام خانات قابلة للضغط في أعلى الرئيسية + عدّاد زوار عام */
+const COUNT='https://abacus.jasoncameron.dev/';
+let visits='…';
+const showVisits=()=>{const e=$('#gv');if(e)e.textContent=visits};
+const prevRender=render;
+render=()=>{prevRender();if(curRoute()!=='home')return;
+ const grid=$('.grid.t'),title=grid.previousElementSibling,hero=$('.hero');
+ grid.innerHTML=NAV.filter(x=>x!=='home'&&x!=='admin').map(x=>`<a class="card tile" href="${U(x)}"><i>${ICON[x]||'📄'}</i>${t(x)}</a>`).join('');
+ hero.after(title,grid);
+ const old=$('#clk').closest('.panel').previousElementSibling;
+ old.innerHTML='<h3>👁️ زوار الموقع</h3><b id="gv"></b>';showVisits()};
+(async()=>{if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.)/.test(location.hostname)){visits='يظهر بعد النشر على الإنترنت';return showVisits()}
+ try{const counted=sessionStorage.getItem('tg_g');const r=await fetch(COUNT+(counted?'get':'hit')+'/tarek-gamer-dz/visits-7f3a9c');if(!r.ok)throw 0;visits=(await r.json()).value;sessionStorage.setItem('tg_g','1')}catch(e){visits='العدّاد غير متاح حالياً'}showVisits()})();
+
+/* أغانيّ وملفاتي (من الجهاز أو برابط) */
+Object.assign(T,{media:['أغانيّ وخلفياتي','My media']});ICON.media='📁';NAV.push('media');
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('tg_files',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id'});o.onerror=no;o.onsuccess=()=>{const x=o.result.transaction('f',mode),q=fn(x.objectStore('f'));x.oncomplete=()=>ok(q.result);x.onabort=x.onerror=no}});
+let files=[];const src=f=>f.url||(f.obj=f.obj||URL.createObjectURL(f.blob));
+const load=async()=>{try{files=await idb('readonly',s=>s.getAll())}catch(e){files=[]}};
+const useBg=()=>{$('#ubg')?.remove();const f=files.find(x=>x.id===P.ubg);cv.style.visibility=f?'hidden':'';if(!f)return;const e=document.createElement(f.kind==='video'?'video':'img');e.id='ubg';if(f.kind==='video')Object.assign(e,{muted:true,loop:true,autoplay:true,playsInline:true});e.src=src(f);document.body.prepend(e)};
+const oldMusic=startMusic;
+startMusic=()=>{const f=files.find(x=>x.id===P.song);if(!f)return oldMusic();stopMusic();if(!P.music)return;aud=aud||new Audio();aud.src=src(f);aud.loop=true;aud.volume=P.musicVol/100;aud.play().catch(()=>{})};
+PAGES.media=()=>panel('📱 من الجهاز','<input type="file" id="up" accept="audio/*,video/*,image/*">')+panel('🔗 برابط مباشر','<input id="lk" placeholder="https://... .mp3 / .mp4 / .jpg"><p><button class="btn sm" data-m="add">إضافة</button></p>')+panel('ملفاتي',(files.map(f=>`<div class="sr"><div>${f.kind==='audio'?'🎵':'🖼️'} ${esc(f.name)}</div><button class="btn sm" data-m="use:${f.id}">تشغيل</button><button class="btn sm" data-m="del:${f.id}">حذف</button></div>`).join('')||'<p>أضف أول أغنية أو خلفية من الأعلى.</p>')+'<p><button class="btn sm" data-m="reset">العودة للافتراضي</button></p>');
+const add=async o=>{try{await idb('readwrite',s=>s.put({id:uid(),...o}));await load();render();toast('تمت الإضافة ✅')}catch(e){toast('تعذر الحفظ، ربما الملف كبير')}};
+document.addEventListener('change',e=>{if(e.target.id!=='up')return;const b=e.target.files[0];if(b)add({name:b.name,kind:b.type.split('/')[0],blob:b})});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-m]')?.dataset.m;if(!a)return;const [c,id]=a.split(':'),f=files.find(x=>x.id===id);
+ if(c==='add'){const u=$('#lk').value.trim();if(!/^https?:\/\//i.test(u))return toast('ضع رابطاً يبدأ بـ https');return add({name:u.split('/').pop()||u,url:u,kind:/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(u)?'audio':/\.(mp4|webm)(\?|$)/i.test(u)?'video':'image'})}
+ if(c==='use'&&f){if(f.kind==='audio'){P.song=id;P.music=true;startMusic()}else{P.ubg=id;useBg()}}
+ if(c==='del'){await idb('readwrite',s=>s.delete(id));await load();useBg();render()}
+ if(c==='reset'){P.song=P.ubg='';useBg();startMusic()}
+ savePrefs()});
+
+/* تبديل الخلفية، العداد العام، وحماية الخانات */
+const setScene=k=>{P.scene=k;P.ubg='';savePrefs();useBg();initPts();draw(false);if(curRoute()==='settings')render();toast(SC[k])};
+const b2=render;
+render=()=>{b2();if(curRoute()!=='home')return;
+ $('.grid.t').insertAdjacentHTML('beforeend',`<a class="card tile" href="media.html"><i>📁</i>${t('media')}</a>`);
+ const id=location.host+'/'+location.pathname.split('/')[1];
+ $('#view').insertAdjacentHTML('beforeend',panel('🖼️ اختر الخلفية',`<div class="row">${Object.entries(SC).map(([k,v])=>`<button class="btn sm" data-sc="${k}">${v}</button>`).join('')}</div>`)+panel('🌍 زوار الموقع',location.host?`<img alt="عداد الزوار" src="https://hits.sh/${esc(id)}.svg?label=visits">`:'<p>يظهر العداد العام بعد النشر على GitHub.</p>'))};
+document.addEventListener('click',async e=>{const s=e.target.closest('[data-sc]');if(s)return setScene(s.dataset.sc);
+ const a=e.target.closest('a[href$=".html"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');
+ try{if(!(await fetch(h,{method:'HEAD'})).ok){document.body.dataset.page=h==='index.html'?'home':h.slice(0,-5);$('#drawer').classList.remove('open');return render()}}catch(x){}location.href=h});
+$('#bBg').onclick=()=>{const k=Object.keys(SC);setScene(k[(k.indexOf(P.scene)+1)%k.length])};
+addEventListener('DOMContentLoaded',async()=>{await load();useBg()});

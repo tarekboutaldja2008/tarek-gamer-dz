@@ -132,3 +132,4 @@ body.fire h1,body.fire h3{animation:flm 1.2s infinite alternate}
 body.gold .logo{border:3px solid #ffd23f;box-shadow:0 0 22px #ffb000}
 .spk{position:fixed;width:6px;height:6px;border-radius:50%;background:#ffb000;box-shadow:0 0 8px #ff4b00;pointer-events:none;z-index:300;animation:spk .6s forwards}
 @keyframes spk{to{transform:translate(var(--x),var(--y));opacity:0}}
+#ubg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
