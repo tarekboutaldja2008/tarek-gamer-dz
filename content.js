@@ -22,10 +22,11 @@ const cards=k=>`<div class="grid">${rows(k).map(([a,b])=>panel(esc(a),`<p>${esc(
 const oldA=PAGES.anime,oldR=PAGES.ramadan;
 PAGES.ramadan=()=>oldR().split('<section')[0]+'<section'+oldR().split('<section')[1]+cards('ramadan');
 PAGES.anime=()=>'<section'+oldA().split('<section')[1]+cards('anime');
+T.a_content=['محتوى الصفحات','Pages content'];
 const names={};for(const k in T)names[k]=T[k][0];
 const b3=render;
 render=()=>{for(const k in names)T[k][0]=names[k];rows('names').forEach(([k,v])=>{if(T[k])T[k][0]=v});
  GOODS.splice(0,GOODS.length,...rows('goods').map(([i,n,p])=>[i,esc(n),Math.max(0,parseInt(p)||0)]));b3();
- if(curRoute()==='admin'&&isAdmin)$('#view').insertAdjacentHTML('beforeend',panel('🛠️ محتوى الصفحات',[['ramadan','رمضان: عنوان|نص'],['anime','الأنمي: اسم|نبذة'],['goods','متجر العمولة: رمز|اسم|سعر'],['names','أسماء الأقسام: رمز|اسم (مثل store|متجري)']].map(([k,l])=>`<label>${l}</label><textarea data-ex="${k}">${esc(val(k))}</textarea>`).join('')+'<p><button class="btn" id="exs">حفظ</button></p>'))};
+ if(curRoute()==='admin'&&isAdmin&&adm.tab==='content')$('#view').insertAdjacentHTML('beforeend',panel('🛠️ محتوى الصفحات',[['ramadan','رمضان: عنوان|نص'],['anime','الأنمي: اسم|نبذة'],['goods','متجر العمولة: رمز|اسم|سعر'],['names','أسماء الأقسام: رمز|اسم (مثل store|متجري)']].map(([k,l])=>`<label>${l}</label><textarea data-ex="${k}">${esc(val(k))}</textarea>`).join('')+'<p><button class="btn" id="exs">حفظ</button></p>'))};
 document.addEventListener('click',e=>{if(!e.target.closest('#exs')||!isAdmin)return;db.site.extra={};$$('[data-ex]').forEach(a=>db.site.extra[a.dataset.ex]=a.value);saveDB();toast('تم ✅');render()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');

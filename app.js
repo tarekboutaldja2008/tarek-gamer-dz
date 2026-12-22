@@ -218,9 +218,9 @@ function vSettings(){
 /* ============ لوحة المالك ============ */
 function vAdmin(){
  if(!isAdmin)return pageHead('admin')+`<div class="panel"><form id="lf"><label>${t('a_pass')}</label><input type="password" name="p" autocomplete="current-password" required><div style="margin-top:14px"><button class="btn" type="submit">${t('a_in')}</button></div></form></div>`;
- const tabs=['items','slots','music','bgs','site','data'].map(k=>`<span class="chip ${adm.tab===k?'on':''}" data-tab="${k}">${t('a_'+k)}</span>`).join('');
+ const tabs=['items','slots','music','bgs','site','content','data'].map(k=>`<span class="chip ${adm.tab===k?'on':''}" data-tab="${k}">${t('a_'+k)}</span>`).join('');
  let body='';
- if(adm.tab==='items')body=admItems();else if(['slots','music','bgs'].includes(adm.tab))body=admGen(adm.tab);else if(adm.tab==='site')body=admSite();else body=`<div class="panel"><p>${t('a_help')}</p><div class="row"><button class="btn" id="exp">${t('a_exp')}</button><button class="btn sec" id="imp">${t('a_imp')}</button><button class="btn dg" id="rstD">${t('a_rst')}</button></div><input type="file" id="impf" accept=".json" hidden></div>`;
+ if(adm.tab==='items')body=admItems();else if(['slots','music','bgs'].includes(adm.tab))body=admGen(adm.tab);else if(adm.tab==='site')body=admSite();else if(adm.tab==='content')body='';else body=`<div class="panel"><p>${t('a_help')}</p><div class="row"><button class="btn" id="exp">${t('a_exp')}</button><button class="btn sec" id="imp">${t('a_imp')}</button><button class="btn dg" id="rstD">${t('a_rst')}</button></div><input type="file" id="impf" accept=".json" hidden></div>`;
  return pageHead('admin')+(db.site.pass?'':`<div class="panel" style="border-color:var(--yellow)">${t('a_warn')}</div>`)+`<div class="bar"><div class="chips">${tabs}</div><button class="btn dg sm" id="out">${t('a_out')}</button></div>`+body}
 function admItems(){const cols=Object.keys(COLM);
  let h=`<div class="bar"><select id="acol">${cols.map(c=>`<option value="${c}" ${adm.col===c?'selected':''}>${t(c)}</option>`).join('')}</select><button class="btn" id="aadd">＋ ${t('a_add')}</button></div>`;
@@ -298,7 +298,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   ['rules','privacy','terms'].forEach(k=>s.pages[k]={ar:d[k+'Ar'],en:d[k+'En']});
   if(d.np&&d.np.trim())s.pass=await sha(d.np.trim());saveDB();toast(t('ok'));render()}});
 $('#bLang').onclick=()=>{P.lang=P.lang==='ar'?'en':'ar';savePrefs();applyPrefs();render()};
-$('#bMus').onclick=()=>{P.music=!P.music;savePrefs();P.music?startMusic():stopMusic();applyPrefs();toast(P.music?'🎵 ON':'🎵 OFF')};
+$('#bMus').onclick=()=>{P.music=(P.music&&!mg&&(!aud||aud.paused))?true:!P.music;savePrefs();P.music?startMusic():stopMusic();applyPrefs();toast(P.music?'🎵 ON':'🎵 OFF')};
 $('#splash').onclick=()=>{$('#splash').classList.add('out');sfx('ok');if(P.music)startMusic();setTimeout(()=>$('#splash').remove(),600)};
 matchMedia('(prefers-color-scheme:light)').addEventListener&&matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>{if(P.mode==='auto')applyPrefs()});
 
