@@ -138,3 +138,13 @@ body.gold .logo{border:3px solid #ffd23f;box-shadow:0 0 22px #ffb000}
 .card,.panel{border-width:1px;border-radius:18px;background:color-mix(in srgb,var(--bg2) 85%,transparent);backdrop-filter:blur(8px)}
 .panel{margin-bottom:16px}
 .btn{border-radius:12px;min-height:40px}
+/* أداء وشكل احترافي */
+*{backdrop-filter:none!important}
+body.fire h1,body.fire h3{animation:none;text-shadow:0 -3px 8px #ff6a00}
+.card,.panel{box-shadow:0 0 calc(8px*var(--gl,1)) var(--a)!important;background:linear-gradient(160deg,rgba(255,255,255,.07),transparent),var(--bg2)!important}
+.card{transition:transform .15s}.card:active{transform:scale(.95)}
+.btn.sel{background:var(--a)}
+#qr img{border-radius:12px;max-width:100%}
+#splash::before{content:'';width:130px;height:130px;border-radius:32px;background:url(logo.png) center/cover;box-shadow:0 0 30px var(--a);animation:pop 1.4s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.08)}}
+.tile[hidden]{display:none!important}
